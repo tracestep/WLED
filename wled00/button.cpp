@@ -377,6 +377,10 @@ void handleIO()
         digitalWrite(rlyPin, rlyMde);
         delay(50); // wait for relay to switch and power to stabilize
       }
+      #ifdef SERIALRELAY
+        const byte serialon[] = SERIALON;
+        Serial.write (serialon, SERIALLEN);
+      #endif
       offMode = false;
     }
   } else if (millis() - lastOnTime > 600 && !strip.needsUpdate()) {
@@ -387,6 +391,10 @@ void handleIO()
         pinMode(rlyPin, rlyOpenDrain ? OUTPUT_OPEN_DRAIN : OUTPUT);
         digitalWrite(rlyPin, !rlyMde);
       }
+      #ifdef SERIALRELAY
+        const byte serialoff[] = SERIALOFF;
+        if (!offMode) Serial.write (serialoff, SERIALLEN);
+      #endif
       offMode = true;
     }
   }

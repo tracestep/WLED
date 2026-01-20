@@ -28,12 +28,16 @@ void updateBaudRate(uint32_t rate){
   if (rate100 == currentBaud || rate100 < 96) return;
   currentBaud = rate100;
 
+  #ifdef SERIALRELAY
+  //
+  #else
   if (serialCanTX){
     Serial.print(F("Baud is now ")); Serial.println(rate);
   }
 
   Serial.flush();
   Serial.begin(rate);
+  #endif
 }
 
 // RGB LED data return as JSON array. Slow, but easy to use on the other end.

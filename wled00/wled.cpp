@@ -314,7 +314,11 @@ void WLED::setup()
   #ifdef WLED_BOOTUPDELAY
   delay(WLED_BOOTUPDELAY); // delay to let voltage stabilize, helps with boot issues on some setups
   #endif
+  #ifdef SERIALRELAY
+  Serial.begin(9600);
+  #else
   Serial.begin(115200);
+  #endif
   #if !ARDUINO_USB_CDC_ON_BOOT
   Serial.setTimeout(50);  // this causes troubles on new MCUs that have a "virtual" USB Serial (HWCDC)
   #else
@@ -572,6 +576,16 @@ void WLED::beginStrip()
     pinMode(rlyPin, rlyOpenDrain ? OUTPUT_OPEN_DRAIN : OUTPUT);
     digitalWrite(rlyPin, (rlyMde ? bri : !bri));
   }
+  #ifdef SERIALRELAY
+    const byte serialon[] = SERIALON;
+    const byte serialoff[] = SERIALOFF;
+    Serial.begin(9600);
+    if (bri) {
+      Serial.write (serialon, SERIALLEN);
+    } else {
+      Serial.write (serialoff, SERIALLEN);
+    }
+  #endif
 }
 
 void WLED::initAP(bool resetAP)
